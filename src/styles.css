@@ -263,3 +263,7 @@ h1, h2 { margin: 0; font-weight: 700; }
 .code-box summary { min-height: 56px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
 .code-box .stack, .code-box .field { margin-bottom: 12px; }
 .codearea { width: 100%; min-height: 96px; font-size: .75rem; font-family: ui-monospace, monospace; word-break: break-all; border: 2px solid var(--rule); border-radius: 12px; padding: 10px; background: var(--paper); }
+.crop-wrap { position: relative; width: fit-content; margin: 0 auto 12px; touch-action: none; user-select: none; }
+.crop-wrap img { display: block; width: auto; height: auto; max-width: 100%; max-height: 50dvh; }
+.crop-box { position: absolute; border: 3px solid var(--haldi); box-shadow: 0 0 0 9999px rgba(35,21,14,.45); cursor: move; touch-action: none; }
+.crop-wrap { overflow: hidden; }

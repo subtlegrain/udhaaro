@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { back, t } from '../state';
+import { back, dismissToast, t } from '../state';
 import { IconBack } from './icons';
 import type { Customer } from '../core/types';
 import { initialOf } from '../core/translit';
@@ -33,6 +33,7 @@ export function Avatar({ c, size = 48 }: { c: Customer; size?: number }) {
 export function Sheet(props: { title?: ComponentChildren; onClose: () => void; children: ComponentChildren; label?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    dismissToast(); // a toast must never sit on top of a sheet's buttons
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') props.onClose(); };
@@ -51,7 +52,7 @@ export function Sheet(props: { title?: ComponentChildren; onClose: () => void; c
 }
 
 /** Shrink a camera photo to a small JPEG data URL so it fits comfortably in IndexedDB and backups. */
-export function fileToDataUrl(file: File, max: number, quality = 0.8, type = 'image/jpeg'): Promise<string> {
+export function fileToDataUrl(file: Blob, max: number, quality = 0.8, type = 'image/jpeg'): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();

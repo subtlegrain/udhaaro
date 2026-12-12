@@ -2,7 +2,9 @@ import { formatNumber } from '../core/format';
 import { saveSettings, state, t } from '../state';
 import { TopBar, fileToDataUrl } from './common';
 import { IconQr } from './icons';
-import { useRef } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
+import { cropToQr } from '../qr-crop';
+import { CropSheet } from './CropSheet';
 import { translate } from '../core/i18n';
 import { BackupSection } from './Backup';
 
@@ -62,22 +64,39 @@ export function Settings() {
 function QrSection() {
   const s = state.settings;
   const ref = useRef<HTMLInputElement>(null);
+  const [notFound, setNotFound] = useState(false);
+  const [cropping, setCropping] = useState<Blob | null>(null);
+  const [lastFile, setLastFile] = useState<Blob | null>(null);
+
+  async function store(b: Blob) {
+    // Kept as a picture. Located only to crop it; never decoded, never sent anywhere.
+    try { await saveSettings({ qrImage: await fileToDataUrl(b, 900, 0.9, 'image/png') }); } catch { /* unreadable */ }
+  }
   async function pick(e: Event) {
-    const f = (e.target as HTMLInputElement).files?.[0];
+    const input = e.target as HTMLInputElement;
+    const f = input.files?.[0];
+    input.value = '';
     if (!f) return;
-    // Stored as a picture only. We never decode it: it is her QR, it goes out exactly as she gave it.
-    try { await saveSettings({ qrImage: await fileToDataUrl(f, 900, 0.9, 'image/png') }); } catch { /* unreadable */ }
-    (e.target as HTMLInputElement).value = '';
+    setNotFound(false);
+    setLastFile(f);
+    const r = await cropToQr(f);
+    if (r.status === 'cropped') await store(r.blob);
+    else if (r.status === 'not-found') setNotFound(true);
+    else setCropping(f); // no detector on this phone: let her pick the square by hand
   }
   return (
     <section class="section qr-section" aria-labelledby="qr-h">
       <h2 id="qr-h">{t('settings.qr')}</h2>
       <p>{t('settings.qrHelp')}</p>
       {s.qrImage && <img class="qr-preview" src={s.qrImage} alt={t('settings.qr')} />}
+      {notFound && <p class="error" role="alert" data-testid="qr-not-found">{t('settings.qrNotFound')}</p>}
       <button type="button" class="btn btn-quiet btn-block" onClick={() => ref.current?.click()} data-testid="qr-pick">
         <IconQr />
         <span>{s.qrImage ? t('settings.qrChange') : t('settings.qrPick')}</span>
       </button>
+      {notFound && lastFile && (
+        <button type="button" class="linkbtn" onClick={() => setCropping(lastFile)}>{t('settings.qrCropSelf')}</button>
+      )}
       <input ref={ref} type="file" accept="image/*" hidden onChange={pick} data-testid="qr-file" />
       {s.qrImage && (
         <>
@@ -87,6 +106,13 @@ function QrSection() {
           </label>
           <button type="button" class="linkbtn" onClick={() => saveSettings({ qrImage: undefined })}>{t('settings.qrRemove')}</button>
         </>
+      )}
+      {cropping && (
+        <CropSheet
+          file={cropping}
+          onClose={() => setCropping(null)}
+          onDone={async (b) => { setCropping(null); setNotFound(false); await store(b); }}
+        />
       )}
     </section>
   );
