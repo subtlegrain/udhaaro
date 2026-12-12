@@ -1,6 +1,8 @@
 import { formatNumber } from '../core/format';
 import { saveSettings, state, t } from '../state';
-import { TopBar } from './common';
+import { TopBar, fileToDataUrl } from './common';
+import { IconQr } from './icons';
+import { useRef } from 'preact/hooks';
 import { translate } from '../core/i18n';
 
 const DAY_CHOICES = [7, 15, 30, 60];
@@ -19,6 +21,7 @@ export function Settings() {
             onChange={(e) => saveSettings({ shopName: (e.target as HTMLInputElement).value.trim() })}
           />
         </label>
+        <QrSection />
         <fieldset class="field">
           <legend>{t('settings.remindDays')}</legend>
           <div class="seg">
@@ -51,5 +54,38 @@ export function Settings() {
         </fieldset>
       </div>
     </div>
+  );
+}
+
+function QrSection() {
+  const s = state.settings;
+  const ref = useRef<HTMLInputElement>(null);
+  async function pick(e: Event) {
+    const f = (e.target as HTMLInputElement).files?.[0];
+    if (!f) return;
+    // Stored as a picture only. We never decode it: it is her QR, it goes out exactly as she gave it.
+    try { await saveSettings({ qrImage: await fileToDataUrl(f, 900, 0.9, 'image/png') }); } catch { /* unreadable */ }
+    (e.target as HTMLInputElement).value = '';
+  }
+  return (
+    <section class="section qr-section" aria-labelledby="qr-h">
+      <h2 id="qr-h">{t('settings.qr')}</h2>
+      <p>{t('settings.qrHelp')}</p>
+      {s.qrImage && <img class="qr-preview" src={s.qrImage} alt={t('settings.qr')} />}
+      <button type="button" class="btn btn-quiet btn-block" onClick={() => ref.current?.click()} data-testid="qr-pick">
+        <IconQr />
+        <span>{s.qrImage ? t('settings.qrChange') : t('settings.qrPick')}</span>
+      </button>
+      <input ref={ref} type="file" accept="image/*" hidden onChange={pick} data-testid="qr-file" />
+      {s.qrImage && (
+        <>
+          <label class="field">
+            <span>{t('settings.qrLabel')}</span>
+            <input value={s.qrLabel ?? ''} placeholder={t('settings.qrLabelPh')} onChange={(e) => saveSettings({ qrLabel: (e.target as HTMLInputElement).value.trim() })} />
+          </label>
+          <button type="button" class="linkbtn" onClick={() => saveSettings({ qrImage: undefined })}>{t('settings.qrRemove')}</button>
+        </>
+      )}
+    </section>
   );
 }
