@@ -11,11 +11,15 @@ describe('Roman → Devanagari search', () => {
     ['राम', 'ram'], ['राम', 'Raam'], ['सीता श्रेष्ठ', 'sita'], ['सीता श्रेष्ठ', 'shrestha'], ['सीता श्रेष्ठ', 'stha'],
     ['लक्ष्मी', 'laxmi'], ['लक्ष्मी', 'lakshmi'], ['कृष्ण बहादुर', 'krishna'], ['कृष्ण बहादुर', 'bahadur'],
     ['विष्णु', 'bishnu'], ['विष्णु', 'vishnu'], ['गीता', 'geeta'], ['फूलमाया', 'phul'], ['फूलमाया', 'fulmaya'],
-    ['छिरिङ', 'chiring'], ['राम', 'रा'], ['Ram Thapa', 'राम'], ['Ram Thapa', 'thapa'],
+    ['छिरिङ', 'chiring'],
+    ['हरि न्यौपाने', 'neupane'], ['हरि न्यौपाने', 'newpane'], ['गीता पौडेल', 'poudel'], ['गीता पौडेल', 'paudel'],
+    ['राम छेत्री', 'chhetri'], ['राम छेत्री', 'chetri'], ['राम क्षेत्री', 'chhetri'], ['राम क्षेत्री', 'chetri'],
+    ['ज्ञानेन्द्र', 'gyanendra'], ['सरस्वती', 'sarswoti'], ['सरस्वती', 'saraswati'], ['लक्ष्मी', 'lachhmi'],
+    ['Sujan Karki', 'सुजन'], ['बिनोद के.सी.', 'kc'], ['बिनोद केसी', 'KC'], ['Binod KC', 'kc'], ['Binod K.C.', 'kc'], ['राम', 'रा'], ['Ram Thapa', 'राम'], ['Ram Thapa', 'thapa'],
   ])('%s is found by %s', (name, q) => {
     expect(matches(name, q)).toBe(true);
   });
-  it.each([['राम', 'sita'], ['गीता', 'ram'], ['हरि', 'hira']])('%s is not found by %s', (name, q) => {
+  it.each([['राम', 'sita'], ['गीता', 'ram'], ['हरि', 'hira'], ['केशव', 'kc'], ['Kancha', 'kc']])('%s is not found by %s', (name, q) => {
     expect(matches(name, q)).toBe(false);
   });
   it('skeleton collapses long vowels', () => {
