@@ -67,6 +67,8 @@ export async function openStore(): Promise<Backend> {
   try {
     if (!('indexedDB' in globalThis)) throw new Error('no indexedDB');
     const db = await openDB('udhaaro', 1, {
+      // another tab wants to upgrade: let it, and reload into the new version
+      blocking() { db.close(); location.reload(); },
       upgrade(db) {
         db.createObjectStore('customers', { keyPath: 'id' });
         const es = db.createObjectStore('entries', { keyPath: 'id' });
