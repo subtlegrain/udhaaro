@@ -35,6 +35,7 @@ export interface Settings {
   qrImage?: string;
   qrLabel?: string;
   remindDays: number;
+  lastBackupAt?: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
