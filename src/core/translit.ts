@@ -21,7 +21,7 @@ const NUKTA = '़';
 
 export function devanagariToRoman(s: string, inherent = true): string {
   let out = '';
-  const ch = [...s.normalize('NFC')];
+  const ch = [...s.normalize('NFC').replace(/ज्ञ/g, 'ग्य')];
   for (let i = 0; i < ch.length; i++) {
     let c = ch[i];
     if (ch[i + 1] === NUKTA) { c = c + NUKTA; i++; }
@@ -47,6 +47,10 @@ export function skeleton(s: string, inherent = true): string {
   r = r.replace(/[^a-z0-9]/g, '');
   r = r
     .replace(/x/g, 'ks')
+    .replace(/ksh?/g, 'chh') // क्ष: laxmi / lakshmi / lachhmi, kshetri / chhetri
+    .replace(/nyau|neu|new/g, 'neu') // न्यौपाने / Neupane / Newpane
+    .replace(/ou/g, 'au') // Poudel / Paudel
+    .replace(/wo/g, 'wa') // Saraswoti
     .replace(/q/g, 'k')
     .replace(/[vw]/g, 'b')
     .replace(/ph/g, 'f')
@@ -64,6 +68,8 @@ export function matches(name: string, query: string): boolean {
   const q = query.trim();
   if (!q) return true;
   if (name.toLowerCase().includes(q.toLowerCase())) return true;
+  // K.C. (Khatri Chhetri) is written as an abbreviation in both scripts
+  if (/^k\.?\s?c\.?$/i.test(q)) return /के\.?\s?सी|(^|[\s.])k\.?\s?c(\.|\s|$)/i.test(name);
   // Try with and without the inherent "a" (राम = rama / ram, फूलमाया = phulamaya / phulmaya).
   const qv = new Set([skeleton(q, true), skeleton(q, false)].filter(Boolean));
   if (!qv.size) return false;
@@ -73,6 +79,10 @@ export function matches(name: string, query: string): boolean {
     const whole = ws.join('');
     for (const qs of qv) if (ws.some((w) => w.startsWith(qs)) || whole.includes(qs)) return true;
   }
+  // Last resort: ignore every "a" (schwa spelt or not: Sarswoti / सरस्वती, सुजन / Sujan)
+  const bare = (x: string) => skeleton(x, true).replace(/a/g, '');
+  const qb = bare(q);
+  if (qb.length >= 3 && skeleton(q, true).length >= 4 && words.some((w) => bare(w).startsWith(qb))) return true;
   return false;
 }
 

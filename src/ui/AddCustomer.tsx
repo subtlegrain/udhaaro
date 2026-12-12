@@ -3,6 +3,8 @@ import { addCustomer, replace, state, t, toast, updateCustomer, back } from '../
 import { Avatar, TopBar, fileToDataUrl } from './common';
 import { IconCamera, IconCheck } from './icons';
 import { matches } from '../core/translit';
+import { digits } from '../core/format';
+import type { Customer } from '../core/types';
 
 export function AddCustomer({ prefill, editId }: { prefill?: string; editId?: string }) {
   const existing = editId ? state.customers.find((c) => c.id === editId) : undefined;
@@ -10,13 +12,19 @@ export function AddCustomer({ prefill, editId }: { prefill?: string; editId?: st
   const [phone, setPhone] = useState(existing?.phone ?? '');
   const [photo, setPhoto] = useState<string | undefined>(existing?.photo);
   const [err, setErr] = useState('');
-  const [dupeOk, setDupeOk] = useState(false);
+  const [dupe, setDupe] = useState<Customer | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function onPhoto(e: Event) {
     const f = (e.target as HTMLInputElement).files?.[0];
     if (!f) return;
     try { setPhoto(await fileToDataUrl(f, 160, 0.75)); } catch { /* unreadable image: ignore */ }
+  }
+
+  async function create() {
+    const c = await addCustomer(name.trim(), phone, photo);
+    replace({ name: 'customer', id: c.id });
+    toast(t('toast.customerAdded', { name: c.name }));
   }
 
   async function save(e: Event) {
@@ -28,11 +36,9 @@ export function AddCustomer({ prefill, editId }: { prefill?: string; editId?: st
       back();
       return;
     }
-    const dupe = state.customers.find((c) => c.name.trim().toLowerCase() === n.toLowerCase() || (matches(c.name, n) && matches(n, c.name)));
-    if (dupe && !dupeOk) { setErr(t('add.dupe', { name: dupe.name })); setDupeOk(true); return; }
-    const c = await addCustomer(n, phone, photo);
-    replace({ name: 'customer', id: c.id });
-    toast(t('toast.customerAdded', { name: c.name }));
+    const same = state.customers.find((c) => c.name.trim().toLowerCase() === n.toLowerCase() || (matches(c.name, n) && matches(n, c.name)));
+    if (same && !dupe) { setDupe(same); return; }
+    await create();
   }
 
   return (
@@ -43,7 +49,7 @@ export function AddCustomer({ prefill, editId }: { prefill?: string; editId?: st
           <span>{t('add.name')}</span>
           <input
             value={name}
-            onInput={(e) => { setName((e.target as HTMLInputElement).value); setErr(''); setDupeOk(false); }}
+            onInput={(e) => { setName((e.target as HTMLInputElement).value); setErr(''); setDupe(null); }}
             autoFocus={!existing}
             autocomplete="off"
             enterkeyhint="next"
@@ -55,11 +61,13 @@ export function AddCustomer({ prefill, editId }: { prefill?: string; editId?: st
           <input
             type="tel"
             inputMode="tel"
+            maxLength={10}
             value={phone}
             onInput={(e) => setPhone((e.target as HTMLInputElement).value)}
             autocomplete="off"
             enterkeyhint="done"
           />
+          <small class="hint">{t('add.phoneHint')}</small>
         </label>
         <div class="photo-row">
           {photo ? <Avatar c={{ id: '', name, phone, photo, createdAt: 0 }} size={72} /> : null}
@@ -74,6 +82,17 @@ export function AddCustomer({ prefill, editId }: { prefill?: string; editId?: st
         </div>
         {!photo && <p class="hint">{t('add.photoNote')}</p>}
         {err && <p class="error" role="alert">{err}</p>}
+        {dupe && (
+          <div class="dupe" role="alert" data-testid="dupe">
+            <p>{t('add.dupe', { name: dupe.name, phone: dupe.phone ? digits(dupe.phone, state.settings.lang) : t('add.noPhone') })}</p>
+            <button type="button" class="btn btn-primary btn-block" onClick={() => replace({ name: 'customer', id: dupe.id })}>
+              <span>{t('add.openExisting')}</span>
+            </button>
+            <button type="button" class="btn btn-quiet btn-block" onClick={create}>
+              <span>{t('add.addAnyway')}</span>
+            </button>
+          </div>
+        )}
         <div class="dock">
           <button class="btn btn-primary btn-block" type="submit" data-testid="add-save">
             <IconCheck />

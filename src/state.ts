@@ -127,8 +127,9 @@ export async function updateCustomer(c: Customer) {
   await safe(store.putCustomer(c));
 }
 
-export async function addEntry(customerId: string, kind: Kind, paisa: number, note: string): Promise<Entry> {
-  const e = makeEntry(customerId, kind, paisa, note);
+export async function addEntry(customerId: string, kind: Kind, paisa: number, note: string, at?: number): Promise<Entry> {
+  const now = Date.now();
+  const e = makeEntry(customerId, kind, paisa, note, now, at ?? now);
   state.entries = [...state.entries, e];
   emit();
   await safe(store.putEntries([e]));

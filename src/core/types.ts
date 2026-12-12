@@ -36,6 +36,8 @@ export interface Settings {
   qrLabel?: string;
   remindDays: number;
   lastBackupAt?: number;
+  /** customerId -> when she last sent a reminder */
+  remindedAt?: Record<string, number>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

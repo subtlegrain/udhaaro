@@ -2,10 +2,23 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { fitsInQr, fromCode, fromJson, makeBackup, toCode, toJson, type Backup } from '../core/backup';
 import { formatDate } from '../core/dates';
 import { formatNumber } from '../core/format';
-import { copyText, download } from '../share';
+import { copyText, download, shareFile } from '../share';
 import { replaceAll, saveSettings, state, t, toast } from '../state';
 import { Sheet } from './common';
 import { IconCopy, IconDownload, IconUpload } from './icons';
+
+/** Send the backup as a .txt file (Viber accepts it; she sends it to herself), else save it as a download. */
+export async function exportBackup() {
+  const b = makeBackup(state);
+  const day = new Date().toISOString().slice(0, 10);
+  const name = `udhaaro-backup-${day}.txt`;
+  const blob = new Blob([toJson(b)], { type: 'text/plain' });
+  const r = await shareFile(blob, name, name);
+  if (r === 'shared' || (r === 'unsupported' && download(blob, name))) {
+    await saveSettings({ lastBackupAt: Date.now() });
+    toast(t('backup.saved'));
+  }
+}
 
 export function BackupSection() {
   const s = state.settings;
@@ -16,15 +29,6 @@ export function BackupSection() {
   const [showCode, setShowCode] = useState(false);
   const [paste, setPaste] = useState('');
 
-  function exportFile() {
-    const b = makeBackup(state);
-    const blob = new Blob([toJson(b)], { type: 'application/json' });
-    const day = new Date().toISOString().slice(0, 10);
-    if (download(blob, `udhaaro-backup-${day}.json`)) {
-      saveSettings({ lastBackupAt: Date.now() });
-      toast(t('backup.saved'));
-    }
-  }
 
   async function importFile(e: Event) {
     const input = e.target as HTMLInputElement;
@@ -43,7 +47,7 @@ export function BackupSection() {
       <h2 id="bk-h">{t('backup.title')}</h2>
       <p>{t('backup.why')}</p>
       <p class="strong">{s.lastBackupAt ? t('backup.last', { date: formatDate(s.lastBackupAt, lang) }) : t('backup.never')}</p>
-      <button type="button" class="btn btn-primary btn-block" onClick={exportFile} data-testid="backup-export">
+      <button type="button" class="btn btn-primary btn-block" onClick={exportBackup} data-testid="backup-export">
         <IconDownload />
         <span>{t('backup.export')}</span>
       </button>
@@ -51,7 +55,7 @@ export function BackupSection() {
         <IconUpload />
         <span>{t('backup.import')}</span>
       </button>
-      <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importFile} data-testid="backup-file" />
+      <input ref={fileRef} type="file" accept="application/json,.json,text/plain,.txt" hidden onChange={importFile} data-testid="backup-file" />
 
       <details class="code-box" open={showCode} onToggle={(e) => setShowCode((e.target as HTMLDetailsElement).open)}>
         <summary>{t('backup.code')}</summary>

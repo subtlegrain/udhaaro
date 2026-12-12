@@ -5,8 +5,10 @@ import type { Kind } from '../core/types';
 import { addEntry, back, correctEntry, state, t, toast } from '../state';
 import { IconBackspace, IconCheck } from './icons';
 import { TopBar } from './common';
+import { NOTE_CHIPS } from '../core/i18n';
 
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'] as const;
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'del'] as const;
+const DAY = 86_400_000;
 
 export function Pad({ id, kind, editId }: { id: string; kind: Kind; editId?: string }) {
   const lang = state.settings.lang;
@@ -15,6 +17,7 @@ export function Pad({ id, kind, editId }: { id: string; kind: Kind; editId?: str
   const [raw, setRaw] = useState(editing ? String(editing.paisa / 100) : '');
   const [note, setNote] = useState(editing?.note ?? '');
   const [busy, setBusy] = useState(false);
+  const [yesterday, setYesterday] = useState(false);
   const paisa = parseToPaisa(raw);
   const valid = paisa !== null && paisa > 0;
 
@@ -22,6 +25,7 @@ export function Pad({ id, kind, editId }: { id: string; kind: Kind; editId?: str
     setRaw((r) => {
       if (k === 'del') return r.slice(0, -1);
       if (k === '.') return r.includes('.') ? r : (r || '0') + '.';
+      if (k === '00') return r && r !== '0' && !r.includes('.') && r.length + 2 <= 9 ? r + '00' : r;
       const next = r === '0' ? k : r + k;
       if (/\.\d{3}$/.test(next) || next.replace('.', '').length > 9) return r;
       return next;
@@ -53,13 +57,13 @@ export function Pad({ id, kind, editId }: { id: string; kind: Kind; editId?: str
       back();
       toast(t('toast.corrected'));
     } else {
-      const e = await addEntry(id, kind, paisa!, note);
+      const e = await addEntry(id, kind, paisa!, note, yesterday ? Date.now() - DAY : undefined);
       back();
       toast(t('toast.saved', { verb, amt: formatPaisa(paisa!, lang) }), e.id);
     }
   }
 
-  const shown = raw ? currencyPrefix(lang) + digits(raw, lang) : '';
+  const shown = raw ? (paisa !== null ? formatPaisa(paisa, lang) : currencyPrefix(lang) + digits(raw, lang)) + (raw.endsWith('.') ? '.' : '') : '';
 
   return (
     <div class={'screen pad pad-' + kind}>
@@ -73,6 +77,15 @@ export function Pad({ id, kind, editId }: { id: string; kind: Kind; editId?: str
           {after === null ? ' ' : after > 0 ? t('pad.newBalance', { amt: formatPaisa(after, lang) }) : after < 0 ? t('pad.newAdvance', { amt: formatPaisa(-after, lang) }) : t('pad.newSettled')}
         </div>
       </div>
+      {!editing && (
+        <div class="day-toggle seg seg-2" role="group" aria-label={t('pad.dayLabel')}>
+          {[false, true].map((y) => (
+            <button key={String(y)} type="button" class={'segbtn' + (yesterday === y ? ' on' : '')} aria-pressed={yesterday === y} onClick={() => setYesterday(y)} data-testid={y ? 'day-yesterday' : 'day-today'}>
+              {y ? t('pad.dayBefore') : t('pad.dayToday')}
+            </button>
+          ))}
+        </div>
+      )}
       <label class="pad-note">
         <span class="sr">{t('pad.noteAdd')}</span>
         <input
@@ -84,6 +97,11 @@ export function Pad({ id, kind, editId }: { id: string; kind: Kind; editId?: str
           enterkeyhint="done"
         />
       </label>
+      <div class="chips" role="group" aria-label={t('pad.chips')}>
+        {NOTE_CHIPS[lang][kind].map((w) => (
+          <button key={w} type="button" class="chip" onClick={() => setNote((n) => (n ? n + ', ' + w : w))}>{w}</button>
+        ))}
+      </div>
       <div class="keypad" role="group" aria-label={t('pad.enterAmount')}>
         {KEYS.map((k) => (
           <button
@@ -93,7 +111,7 @@ export function Pad({ id, kind, editId }: { id: string; kind: Kind; editId?: str
             aria-label={k === 'del' ? t('pad.clear') : k}
             data-key={k}
           >
-            {k === 'del' ? <IconBackspace /> : k === '.' ? '.' : digits(k, lang)}
+            {k === 'del' ? <IconBackspace /> : digits(k, lang)}
           </button>
         ))}
       </div>

@@ -22,7 +22,7 @@ describe('i18n', () => {
     }
   });
   it('fills placeholders', () => {
-    expect(translate('ne', 'toast.saved', { verb: 'उधारो', amt: 'रु ५००' })).toBe('उधारो रु ५०० लेखियो');
+    expect(translate('ne', 'toast.saved', { verb: 'उधारो', amt: 'रु ५००' })).toBe('उधारो रु ५०० खातामा चढ्यो');
   });
   it('every t("key") used in the UI exists', () => {
     const files: string[] = [];
