@@ -1,7 +1,8 @@
 // Smoke test: the daily loop at 390×844 on a real Chrome, then offline reload.
 // Usage: npm run build && (npm run preview &) && npm run smoke
 import puppeteer from 'puppeteer-core';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import QRCode from 'qrcode';
 
 const URL = process.env.URL ?? 'http://localhost:4181/';
 const SHOTS = process.env.SHOTS !== '0';
@@ -111,7 +112,56 @@ try {
   if (bal !== 'रु ३००') fail('offline balance ' + bal);
   await page.setOfflineMode(false);
 
-  globalThis.__extra && (await globalThis.__extra(page, { clickText, text, sleep, fail }));
+  // 7. her own QR photo goes into Settings (a sample, clearly labelled), then onto the statement picture
+  const qrPath = '/tmp/udhaaro-sample-qr.png';
+  await QRCode.toFile(qrPath, 'SAMPLE QR - not a real wallet', { width: 480, margin: 2 });
+  await page.goBack();
+  await page.waitForSelector('.home');
+  await page.click('[aria-label="सेटिङ"]');
+  await page.waitForSelector('[data-testid=qr-file]');
+  const input = await page.$('[data-testid=qr-file]');
+  await input.uploadFile(qrPath);
+  await page.waitForSelector('.qr-preview');
+  await page.type('.qr-section input:not([type=file])', 'नमुना QR (परीक्षण)');
+  await page.keyboard.press('Tab');
+  await sleep(150);
+  await page.goBack();
+  await page.waitForSelector('.home');
+  await page.click('.crow');
+  await page.waitForSelector('[data-testid=share]');
+  await page.click('[data-testid=share]');
+  await page.waitForSelector('[data-testid=stmt-img]', { timeout: 15000 });
+  await sleep(300);
+  const stmt = await page.$eval('[data-testid=stmt-text]', (t) => t.value);
+  for (const want of ['राम थापाको हिसाब', '*बाँकी रु ३००*', 'चामल ५ केजी', '(काटिएको)', 'तिर्ने: नमुना QR (परीक्षण)'])
+    if (!stmt.includes(want)) fail('statement text lacks ' + want + '\n' + stmt);
+  if (SHOTS) {
+    await page.screenshot({ path: 'docs/share.png' });
+    const b64 = await page.$eval('[data-testid=stmt-img]', async (img) => {
+      const r = await fetch(img.src);
+      const buf = new Uint8Array(await r.arrayBuffer());
+      let s = '';
+      for (const x of buf) s += String.fromCharCode(x);
+      return btoa(s);
+    });
+    writeFileSync('docs/statement.png', Buffer.from(b64, 'base64'));
+  }
+  // the share call itself is blocked in headless Chrome; the in-page text and Copy must still work
+  await clickText('तस्बिर पठाउनुहोस्');
+  await sleep(300);
+  await page.keyboard.press('Escape');
+  await sleep(150);
+
+  // 8. language persists across reload
+  await page.goBack();
+  await page.waitForSelector('.home');
+  await clickText('English');
+  await page.reload({ waitUntil: 'networkidle0' });
+  await page.waitForSelector('.home');
+  const label = await text('.cover-label');
+  if (label !== 'Owed to you in all') fail('English did not persist: ' + label);
+  if (SHOTS) await page.screenshot({ path: 'docs/english.png' });
+  await clickText('नेपाली');
 
   if (errors.length) fail('console errors:\n' + errors.join('\n'));
   console.log('SMOKE OK: added customer, रु ५०० credit, रु २०० payment, balance रु ३००, undo struck, ram→राम, offline reload रु ३००');

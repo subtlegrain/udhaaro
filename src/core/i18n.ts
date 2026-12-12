@@ -120,7 +120,7 @@ export const ne = {
   'share.noQr': 'तस्बिरमा आफ्नो QR राख्न सेटिङमा QR थप्नुहोस्।',
   'share.addQr': 'QR थप्नुहोस्',
   'share.blocked': 'यहाँबाट सिधै पठाउन मिलेन। तलको टेक्स्ट कपी गरेर Viber मा टाँस्नुहोस्।',
-  'stmt.heading': '{name} को हिसाब',
+  'stmt.heading': '{name}को हिसाब',
   'stmt.balance': 'बाँकी {amt}',
   'stmt.advance': 'अग्रिम जम्मा {amt}',
   'stmt.settled': 'हिसाब चुक्ता',
