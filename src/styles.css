@@ -278,3 +278,21 @@ h1, h2 { margin: 0; font-weight: 700; }
 .search input::placeholder, .pad-note input::placeholder, .field input::placeholder { color: #6b5848; }
 .line-after { font-size: .85rem; }
 .crow-sub { font-size: .9rem; }
+.dupe { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--r); background: #fff1c9; border-left: 6px solid var(--haldi); }
+.dupe p { margin: 0; font-weight: 700; }
+.field .hint { margin: 0; }
+.backup-nag {
+  display: flex; align-items: center; gap: 10px; width: calc(100% - 32px); margin: 12px 16px 0; min-height: 56px; padding: 8px 14px;
+  border: 2px solid var(--haldi); background: #fff1c9; color: var(--ink); border-radius: var(--r); font-weight: 700; text-align: left; font-size: .92rem;
+}
+.overdue-total { margin: 16px 16px 8px; font-weight: 700; font-size: 1.05rem; color: var(--sindoor); }
+.overdue-row { display: flex; flex-direction: column; }
+.overdue-row .crow { padding-bottom: 4px; }
+.remind-row { padding: 0 16px 12px 76px; display: flex; }
+.btn-remind { min-height: 48px; padding: 0 16px; background: var(--card); border-color: var(--haldi); font-size: .95rem; }
+.reminded { min-height: 48px; display: inline-flex; align-items: center; color: var(--leaf); font-weight: 700; font-size: .95rem; }
+.overdue-row.done .crow { opacity: .6; }
+.btn-viber { background: #59267c; color: #fff; text-decoration: none; font-size: .9rem; }
+.remind-links .btn { text-decoration: none; font-size: .9rem; padding: 0 10px; text-align: center; }
+.remind-links { margin-top: 10px; }
+.share-preview.small { max-height: 34dvh; }

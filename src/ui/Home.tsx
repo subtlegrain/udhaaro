@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'preact/hooks';
 import { balances, notPaidIn, sortByRecency, totalReceivable } from '../core/ledger';
-import { formatPaisa, formatNumber } from '../core/format';
+import { digits, formatPaisa, formatNumber } from '../core/format';
+import { bsOf } from '../core/dates';
+import { DAY } from '../core/ledger';
 import { formatShortDate } from '../core/dates';
 import { searchCustomers } from '../core/translit';
-import { go, state, t, saveSettings } from '../state';
+import { go, state, t } from '../state';
+import { exportBackup } from './Backup';
+import { RemindSheet } from './share-slot';
 import { Avatar, TopBar } from './common';
-import { IconClock, IconGear, IconPlus, IconSearch } from './icons';
+import { IconClock, IconDownload, IconGear, IconPlus, IconSearch, IconShare } from './icons';
 import type { Customer } from '../core/types';
 
 export function Home() {
@@ -31,9 +35,6 @@ export function Home() {
             <img class="brand-mark" src="./icon.svg" alt="" width="40" height="40" />
             <span class="brand-name">{settings.shopName || t('app.name')}</span>
           </div>
-          <button class="chipbtn" onClick={() => saveSettings({ lang: lang === 'ne' ? 'en' : 'ne' })} lang={lang === 'ne' ? 'en' : 'ne'}>
-            {t('lang.toggle')}
-          </button>
           <button class="iconbtn on-cover" onClick={() => go({ name: 'settings' })} aria-label={t('home.settings')}>
             <IconGear />
           </button>
@@ -45,6 +46,7 @@ export function Home() {
       </header>
 
       {!state.persistent && <p class="warn">{t('home.memoryOnly')}</p>}
+      <BackupNag />
 
       {customers.length > 0 && (
         <div class="searchbar">
@@ -105,7 +107,10 @@ function CustomerRow({ c, balance, last }: { c: Customer; balance: number; last?
         <Avatar c={c} />
         <span class="crow-main">
           <span class="crow-name">{c.name}</span>
-          <span class="crow-sub">{last ? formatShortDate(last, lang) : t('row.new')}</span>
+          <span class="crow-sub">
+            {last ? formatShortDate(last, lang) : t('row.new')}
+            {c.phone ? ' · ' + digits(c.phone, lang) : ''}
+          </span>
         </span>
         <span class={'crow-amt ' + (balance > 0 ? 'owes' : balance < 0 ? 'adv' : 'zero')}>
           {balance > 0 ? formatPaisa(balance, lang) : balance < 0 ? t('row.advance', { amt: formatPaisa(-balance, lang) }) : t('row.settled')}
@@ -119,31 +124,67 @@ export function Overdue() {
   const { customers, entries, settings } = state;
   const lang = settings.lang;
   const list = notPaidIn(customers, entries, settings.remindDays);
+  const [remind, setRemind] = useState<string | null>(null);
+  const total = list.reduce((a, o) => a + o.balance, 0);
+  const today = bsOf(Date.now());
+  const remindedToday = (id: string) => {
+    const at = settings.remindedAt?.[id];
+    const b = at ? bsOf(at) : null;
+    return !!b && !!today && b.year === today.year && b.month === today.month && b.day === today.day;
+  };
   return (
     <div class="screen">
       <TopBar title={t('home.overdueTitle', { d: formatNumber(settings.remindDays, lang) })} />
       {list.length === 0 ? (
         <p class="empty">{t('home.overdueNone', { d: formatNumber(settings.remindDays, lang) })}</p>
       ) : (
-        <ul class="ledger-list">
-          {list.map((o) => (
-            <li key={o.customer.id}>
-              <button class="crow" onClick={() => go({ name: 'customer', id: o.customer.id })}>
-                <Avatar c={o.customer} />
-                <span class="crow-main">
-                  <span class="crow-name">{o.customer.name}</span>
-                  <span class="crow-sub">
-                    {t('home.overdueDays', { d: formatNumber(o.days, lang) })}
-                    {o.lastPaidAt ? '' : ' · ' + t('home.overdueNever')}
-                  </span>
-                </span>
-                <span class="crow-amt owes">{formatPaisa(o.balance, lang)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <p class="overdue-total" data-testid="overdue-total">{t('home.overdueTotal', { n: formatNumber(list.length, lang), amt: formatPaisa(total, lang) })}</p>
+          <ul class="ledger-list">
+            {list.map((o) => {
+              const done = remindedToday(o.customer.id);
+              return (
+                <li key={o.customer.id} class={'overdue-row' + (done ? ' done' : '')}>
+                  <button class="crow" onClick={() => go({ name: 'customer', id: o.customer.id })}>
+                    <Avatar c={o.customer} />
+                    <span class="crow-main">
+                      <span class="crow-name">{o.customer.name}</span>
+                      <span class="crow-sub">{o.lastPaidAt ? t('home.overdueDays', { d: formatNumber(o.days, lang) }) : t('home.overdueNever')}</span>
+                    </span>
+                    <span class="crow-amt owes">{formatPaisa(o.balance, lang)}</span>
+                  </button>
+                  <div class="remind-row">
+                    {done ? (
+                      <span class="reminded" data-testid="reminded">{t('remind.done')}</span>
+                    ) : (
+                      <button class="btn btn-remind" onClick={() => setRemind(o.customer.id)} data-testid="remind">
+                        <IconShare />
+                        <span>{t('remind.button')}</span>
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
+      {remind && <RemindSheet customerId={remind} onClose={() => setRemind(null)} />}
     </div>
   );
 }
 
+function BackupNag() {
+  const { settings, entries, customers } = state;
+  if (!entries.length) return null;
+  const since = settings.lastBackupAt;
+  const days = since ? Math.floor((Date.now() - since) / DAY) : 0;
+  if (since && days < 7) return null;
+  if (!since && customers.length === 0) return null;
+  return (
+    <button class="backup-nag" onClick={exportBackup} data-testid="backup-nag">
+      <IconDownload />
+      <span>{since ? t('home.backupNag', { d: formatNumber(days, settings.lang) }) : t('home.backupNagNever')}</span>
+    </button>
+  );
+}
