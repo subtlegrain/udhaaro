@@ -10,15 +10,21 @@
 
 1. Open the app. Customers are listed by who came most recently. Type to search in Roman or Devanagari: `ram` finds राम and `laxmi` finds लक्ष्मी.
 2. Tap the customer, then tap **उधारो** (took goods) or **भुक्तानी** (paid money).
-3. Enter the amount on the big keypad. The screen shows the new balance as you type. Add a note only if you want one.
-4. Tap **लेख्नुहोस्**. The new balance shows right away. If you made a mistake, **काट्नुहोस्** on the toast strikes the line out. Nothing is ever erased: struck and corrected lines stay in the book with a line through them.
+3. Enter the amount on the big keypad (it has a `00` key). The screen shows the new balance as you type. Tap चामल, दाल, तेल… or नगद/eSewa to add a note, or type one. Switch to **हिजोको** for something you forgot to write yesterday.
+4. Tap **खातामा चढाउनुहोस्**. The new balance shows right away. If you made a mistake, **काट्नुहोस्** on the toast strikes the line out. Nothing is ever erased: struck and corrected lines stay in the book with a line through them.
 5. When it's time to collect, tap **हिसाब पठाउनुहोस्**. This makes a statement picture with Bikram Sambat dates, the lines since the account was last settled, **बाँकी रु ४,३५०** and your own QR photo. Send it on Viber, or send it as text.
 
 | Customer | Keypad | Statement | Sharing |
 |---|---|---|---|
 | ![customer](docs/customer.png) | ![keypad](docs/keypad.png) | ![statement](docs/statement.png) | ![share](docs/share.png) |
 
-The home screen also says who **hasn't paid in N days** (7/15/30/60, your choice). Settings holds your shop name, your QR photo, नेपाली/English, large text and backup.
+The home screen also says who **hasn't paid in N days** (7/15/30/60, your choice). That list shows how much is stuck in total. Each row has a **सम्झाउनुहोस्** button that sends that customer their statement. If the phone can't share it directly, the row offers a Viber link, a WhatsApp link and Copy instead. Rows reminded today are marked, so you can work through the list in a couple of minutes.
+
+| Not paid in 30 days | Reminder | Picking the QR by hand |
+|---|---|---|
+| ![overdue](docs/overdue.png) | ![remind](docs/remind.png) | ![crop](docs/crop.png) |
+
+When you upload a photo of your QR standee or a full wallet screenshot, the phone crops it to just the QR, so it stays scannable after Viber compresses it. Phones without a QR detector show a square for you to drag over the QR instead. Settings holds your shop name, your QR photo, नेपाली/English, large text and backup.
 
 The QR in these screenshots is a labelled sample made by the test script. It is not a real wallet.
 

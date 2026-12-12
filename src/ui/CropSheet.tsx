@@ -9,7 +9,7 @@ export function CropSheet({ file, onDone, onClose }: { file: Blob; onDone: (b: B
   const [url] = useState(() => URL.createObjectURL(file));
   const img = useRef<HTMLImageElement>(null);
   const [dim, setDim] = useState<{ w: number; h: number } | null>(null);
-  const [box, setBox] = useState({ x: 0.1, y: 0.1, s: 0.8 }); // s = side as a fraction of the shorter edge
+  const [box, setBox] = useState({ x: 0, y: 0, s: 1 }); // s = side as a fraction of the shorter edge
   const drag = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
   useEffect(() => () => URL.revokeObjectURL(url), []);
 
@@ -37,7 +37,8 @@ export function CropSheet({ file, onDone, onClose }: { file: Blob; onDone: (b: B
     const el = img.current;
     if (!el || !dim) return;
     const side = box.s * short;
-    const blob = await cropRect(el, box.x * dim.w, box.y * dim.h, side, side);
+    const m = side * 0.08; // white quiet zone around what she picked
+    const blob = await cropRect(el, box.x * dim.w - m, box.y * dim.h - m, side + 2 * m, side + 2 * m);
     if (blob) onDone(blob);
   }
 
@@ -45,7 +46,13 @@ export function CropSheet({ file, onDone, onClose }: { file: Blob; onDone: (b: B
     <Sheet onClose={onClose} title={t('crop.title')} label={t('crop.title')}>
       <p class="sheet-text">{t('crop.help')}</p>
       <div class="crop-wrap">
-        <img ref={img} src={url} alt="" onLoad={(e) => { const i = e.currentTarget as HTMLImageElement; setDim({ w: i.naturalWidth, h: i.naturalHeight }); }} />
+        <img ref={img} src={url} alt="" onLoad={(e) => {
+          const i = e.currentTarget as HTMLImageElement;
+          const w = i.naturalWidth, h = i.naturalHeight, sh = Math.min(w, h);
+          setDim({ w, h });
+          // start with the largest centred square: a square QR photo is kept whole, quiet zone included
+          setBox({ s: 1, x: (1 - sh / w) / 2, y: (1 - sh / h) / 2 });
+        }} />
         {dim && (
           <div
             class="crop-box"
