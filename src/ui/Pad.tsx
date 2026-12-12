@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { balanceOf, entriesFor } from '../core/ledger';
-import { digits, formatPaisa, parseToPaisa } from '../core/format';
+import { currencyPrefix, digits, formatPaisa, parseToPaisa } from '../core/format';
 import type { Kind } from '../core/types';
 import { addEntry, back, correctEntry, state, t, toast } from '../state';
 import { IconBackspace, IconCheck } from './icons';
@@ -59,7 +59,7 @@ export function Pad({ id, kind, editId }: { id: string; kind: Kind; editId?: str
     }
   }
 
-  const shown = raw ? (lang === 'ne' ? 'रु ' : 'Rs ') + digits(raw, lang) : '';
+  const shown = raw ? currencyPrefix(lang) + digits(raw, lang) : '';
 
   return (
     <div class={'screen pad pad-' + kind}>
