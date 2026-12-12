@@ -36,13 +36,20 @@ export const state: AppState = {
 
 let store: Store;
 const listeners = new Set<() => void>();
-function emit() { for (const l of listeners) l(); }
+let version = 0;
+function emit() {
+  version++;
+  for (const l of listeners) l();
+}
 
 export function useApp(): AppState {
   const [, set] = useState(0);
+  const seen = version;
   useEffect(() => {
     const l = () => set((n) => n + 1);
     listeners.add(l);
+    // Effects run after paint; if boot (or anything) emitted in between, catch up now.
+    if (version !== seen) l();
     return () => { listeners.delete(l); };
   }, []);
   return state;

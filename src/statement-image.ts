@@ -126,9 +126,11 @@ export async function renderStatement(s: Statement, lang: Lang, qrImage?: string
   // balance
   y += 36;
   ctx.fillStyle = s.balance > 0 ? C.sindoorBg : '#dff0e2';
-  ctx.beginPath();
-  ctx.roundRect(PAD, y, W - PAD * 2, 120, 20);
-  ctx.fill();
+  if (ctx.roundRect) {
+    ctx.beginPath();
+    ctx.roundRect(PAD, y, W - PAD * 2, 120, 20);
+    ctx.fill();
+  } else ctx.fillRect(PAD, y, W - PAD * 2, 120); // older WebViews
   ctx.fillStyle = s.balance > 0 ? C.sindoor : C.leaf;
   ctx.font = `700 60px ${FONT}`;
   const bl = balanceLine(s, lang);

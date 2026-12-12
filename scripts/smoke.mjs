@@ -45,6 +45,7 @@ try {
   if (SHOTS) await page.screenshot({ path: 'docs/empty.png' });
 
   // 1. add a customer
+  console.log('step 1');
   await clickText('नयाँ ग्राहक');
   await page.waitForSelector('[data-testid=name]');
   await page.type('[data-testid=name]', 'राम थापा');
@@ -53,6 +54,7 @@ try {
   await page.waitForSelector('.customer');
 
   // 2. रु ५०० credit
+  console.log('step 2');
   await clickText('उधारो');
   await page.waitForSelector('.keypad');
   await tapKeys('500');
@@ -63,6 +65,7 @@ try {
   await page.waitForSelector('.customer');
 
   // 3. रु २०० payment
+  console.log('step 3');
   await clickText('भुक्तानी');
   await page.waitForSelector('.keypad');
   await tapKeys('200');
@@ -75,6 +78,7 @@ try {
   if (SHOTS) await page.screenshot({ path: 'docs/customer.png' });
 
   // 4. undo via toast strikes, does not erase
+  console.log('step 4');
   await clickText('उधारो');
   await tapKeys('999');
   await page.click('[data-testid=save]');
@@ -89,6 +93,7 @@ try {
   if (struck !== 1) fail('expected 1 struck line, got ' + struck);
 
   // 5. search Roman finds Devanagari
+  console.log('step 5');
   await page.goBack();
   await page.waitForSelector('.home');
   await page.type('input[type=search]', 'ram');
@@ -99,6 +104,7 @@ try {
   if (SHOTS) await page.screenshot({ path: 'docs/screenshot.png' });
 
   // 6. offline reload keeps the book
+  console.log('step 6');
   await page.waitForFunction(() => navigator.serviceWorker?.controller != null, { timeout: 15000 }).catch(async () => {
     await page.reload({ waitUntil: 'networkidle0' });
     await page.waitForFunction(() => navigator.serviceWorker?.controller != null, { timeout: 15000 });
@@ -113,6 +119,7 @@ try {
   await page.setOfflineMode(false);
 
   // 7. her own QR photo goes into Settings (a sample, clearly labelled), then onto the statement picture
+  console.log('step 7');
   const qrPath = '/tmp/udhaaro-sample-qr.png';
   await QRCode.toFile(qrPath, 'SAMPLE QR - not a real wallet', { width: 480, margin: 2 });
   await page.goBack();
@@ -153,6 +160,7 @@ try {
   await sleep(150);
 
   // 8. language persists across reload
+  console.log('step 8');
   await page.goBack();
   await page.waitForSelector('.home');
   await clickText('English');
@@ -163,8 +171,33 @@ try {
   if (SHOTS) await page.screenshot({ path: 'docs/english.png' });
   await clickText('नेपाली');
 
+  // 9. backup code round-trip through the restore path
+  console.log('step 9');
+  await page.click('[aria-label="सेटिङ"]');
+  await page.waitForSelector('.code-box summary');
+  await page.click('.code-box summary');
+  await page.waitForSelector('[data-testid=code-out]');
+  const code = await page.$eval('[data-testid=code-out]', (t) => t.value);
+  if (!code.startsWith('UDHAARO1:')) fail('bad backup code');
+  // the sample QR photo makes this book too big for a QR, and the screen must say so
+  await page.waitForSelector('[data-testid=qr-too-big]');
+  if (SHOTS) await page.screenshot({ path: 'docs/settings.png' });
+  await page.$eval('[data-testid=code-paste]', (t, v) => { t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); }, code);
+  await clickText('कोडबाट फर्काउनुहोस्');
+  await page.waitForSelector('[data-testid=restore-yes]');
+  await page.click('[data-testid=restore-yes]');
+  await page.waitForSelector('.home');
+  await page.click('.crow');
+  bal = await text('[data-testid=balance]');
+  if (bal !== 'रु ३००') fail('balance after restore ' + bal);
+
   if (errors.length) fail('console errors:\n' + errors.join('\n'));
-  console.log('SMOKE OK: added customer, रु ५०० credit, रु २०० payment, balance रु ३००, undo struck, ram→राम, offline reload रु ३००');
+  console.log('SMOKE OK: added customer, रु ५०० credit, रु २०० payment, balance रु ३००, undo struck, ram→राम, offline reload रु ३००, statement+QR, English persists, backup code restore');
+} catch (err) {
+  const pages = await browser.pages();
+  await pages[pages.length - 1]?.screenshot({ path: '/tmp/udhaaro-smoke-fail.png' }).catch(() => {});
+  console.error('screenshot of failure: /tmp/udhaaro-smoke-fail.png', errors, await pages[pages.length - 1]?.evaluate(() => document.body.innerHTML.slice(0, 300) + ' ready=' + document.readyState).catch((e) => String(e)));
+  throw err;
 } finally {
   await browser.close();
 }

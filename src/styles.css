@@ -257,3 +257,9 @@ h1, h2 { margin: 0; font-weight: 700; }
 .note-qr { margin: 0 0 10px; font-size: .9rem; color: var(--ink-2); }
 .center { text-align: center; margin-top: 8px; }
 .qr-preview { width: 60%; max-width: 260px; align-self: center; border: 2px solid var(--rule); border-radius: 12px; background: #fff; padding: 8px; }
+.strong { font-weight: 700; color: var(--ink) !important; }
+.code-box { border: 2px solid var(--rule); border-radius: var(--r); padding: 0 14px; background: var(--card); }
+.code-box[open] { padding-bottom: 14px; }
+.code-box summary { min-height: 56px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.code-box .stack, .code-box .field { margin-bottom: 12px; }
+.codearea { width: 100%; min-height: 96px; font-size: .75rem; font-family: ui-monospace, monospace; word-break: break-all; border: 2px solid var(--rule); border-radius: 12px; padding: 10px; background: var(--paper); }

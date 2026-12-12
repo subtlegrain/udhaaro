@@ -4,6 +4,7 @@ import { TopBar, fileToDataUrl } from './common';
 import { IconQr } from './icons';
 import { useRef } from 'preact/hooks';
 import { translate } from '../core/i18n';
+import { BackupSection } from './Backup';
 
 const DAY_CHOICES = [7, 15, 30, 60];
 
@@ -52,6 +53,7 @@ export function Settings() {
             ))}
           </div>
         </fieldset>
+        <BackupSection />
       </div>
     </div>
   );

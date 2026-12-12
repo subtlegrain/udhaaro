@@ -67,6 +67,8 @@ export async function openStore(): Promise<Backend> {
   try {
     if (!('indexedDB' in globalThis)) throw new Error('no indexedDB');
     const db = await openDB('udhaaro', 1, {
+      // another tab wants to upgrade: let it, and reload into the new version
+      blocking() { db.close(); location.reload(); },
       upgrade(db) {
         db.createObjectStore('customers', { keyPath: 'id' });
         const es = db.createObjectStore('entries', { keyPath: 'id' });
@@ -75,7 +77,8 @@ export async function openStore(): Promise<Backend> {
       },
     });
     persistent = true;
-    try { await navigator.storage?.persist?.(); } catch { /* best effort */ }
+    // Ask the browser not to evict the book. Never awaited: some browsers sit on this promise.
+    try { navigator.storage?.persist?.().catch(() => {}); } catch { /* best effort */ }
     return idbBackend(db);
   } catch (err) {
     console.warn('IndexedDB unavailable, keeping data in memory only', err);
