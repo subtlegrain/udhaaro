@@ -244,3 +244,4 @@ h1, h2 { margin: 0; font-weight: 700; }
 .pad-credit .topbar { border-bottom: 4px solid var(--sindoor); }
 .pad-payment .topbar { border-bottom: 4px solid var(--leaf); }
 .pad .key { min-height: 68px; }
+.seg-2 { grid-template-columns: 1fr 1fr; }
