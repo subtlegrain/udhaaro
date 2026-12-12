@@ -75,7 +75,8 @@ export async function openStore(): Promise<Backend> {
       },
     });
     persistent = true;
-    try { await navigator.storage?.persist?.(); } catch { /* best effort */ }
+    // Ask the browser not to evict the book. Never awaited: some browsers sit on this promise.
+    try { navigator.storage?.persist?.().catch(() => {}); } catch { /* best effort */ }
     return idbBackend(db);
   } catch (err) {
     console.warn('IndexedDB unavailable, keeping data in memory only', err);
