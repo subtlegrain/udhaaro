@@ -1,5 +1,5 @@
 // Find her QR inside a photo of a standee or a full-screen wallet screenshot, and keep only that square.
-// The QR is located on the phone (BarcodeDetector) purely to crop it; its contents are never read or sent.
+// The QR is located on the phone (BarcodeDetector) purely to crop it; we use only its bounding box, never its value, and send nothing.
 
 export type CropResult = { blob: Blob; status: 'cropped' | 'not-found' | 'no-detector' };
 

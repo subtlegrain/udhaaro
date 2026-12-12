@@ -37,7 +37,7 @@ On iPhone, open it in Safari, tap **Share** and choose **Add to Home Screen**.
 
 ## Privacy
 
-Everything stays on your phone: customers, amounts, photos and your QR. There is no account, no server, no analytics. Your QR photo is stored as a picture. The phone only locates the QR inside the photo so it can crop to it. The QR is never decoded and never sent anywhere. Backups are files or text codes that you make and keep yourself.
+Everything stays on your phone: customers, amounts, photos and your QR. There is no account, no server, no analytics. Your QR photo is stored as a picture. The phone's built-in detector finds where the QR sits in the photo so the app can crop to it. The app uses only that position, ignores what the QR says, and never sends it anywhere. Backups are files or text codes that you make and keep yourself.
 
 ## What it deliberately doesn't do
 
