@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { devanagariToRoman, matches, searchCustomers, skeleton } from '../src/core/translit';
+
+describe('Roman → Devanagari search', () => {
+  it('transliterates', () => {
+    expect(devanagariToRoman('राम')).toBe('raama');
+    expect(devanagariToRoman('लक्ष्मी')).toBe('lakshmii');
+    expect(devanagariToRoman('कृष्ण')).toBe('krishna');
+  });
+  it.each([
+    ['राम', 'ram'], ['राम', 'Raam'], ['सीता श्रेष्ठ', 'sita'], ['सीता श्रेष्ठ', 'shrestha'], ['सीता श्रेष्ठ', 'stha'],
+    ['लक्ष्मी', 'laxmi'], ['लक्ष्मी', 'lakshmi'], ['कृष्ण बहादुर', 'krishna'], ['कृष्ण बहादुर', 'bahadur'],
+    ['विष्णु', 'bishnu'], ['विष्णु', 'vishnu'], ['गीता', 'geeta'], ['फूलमाया', 'phul'], ['फूलमाया', 'fulmaya'],
+    ['छिरिङ', 'chiring'], ['राम', 'रा'], ['Ram Thapa', 'राम'], ['Ram Thapa', 'thapa'],
+  ])('%s is found by %s', (name, q) => {
+    expect(matches(name, q)).toBe(true);
+  });
+  it.each([['राम', 'sita'], ['गीता', 'ram'], ['हरि', 'hira']])('%s is not found by %s', (name, q) => {
+    expect(matches(name, q)).toBe(false);
+  });
+  it('skeleton collapses long vowels', () => {
+    expect(skeleton('सीता')).toBe(skeleton('Sita'));
+  });
+  it('searches the list by name or phone digits', () => {
+    const list = [
+      { name: 'राम थापा', phone: '9841000001' },
+      { name: 'सीता', phone: '9803123456' },
+    ];
+    expect(searchCustomers(list, 'ram').map((c) => c.name)).toEqual(['राम थापा']);
+    expect(searchCustomers(list, '१२३४').map((c) => c.name)).toEqual(['सीता']);
+    expect(searchCustomers(list, '  ')).toHaveLength(2);
+  });
+});
