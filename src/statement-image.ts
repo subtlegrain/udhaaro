@@ -1,6 +1,6 @@
 // Draws the statement as a clean PNG: khata-red header, ruled lines, the balance, and her own QR photo.
-import { balanceLine, type Statement } from './core/statement';
-import { formatPaisa, type Lang } from './core/format';
+import { balanceLine, broughtLabel, periodLine, totalsLine, type Statement } from './core/statement';
+import { digits, formatPaisa, type Lang } from './core/format';
 import { formatDate, formatNumericDate } from './core/dates';
 import { translate } from './core/i18n';
 
@@ -37,17 +37,21 @@ export async function renderStatement(s: Statement, lang: Lang, qrImage?: string
 
   const ROW = 96;
   const headerH = s.shopName ? 200 : 150;
-  const nameH = 150;
+  const period = periodLine(s, lang);
+  const nameH = 150 + (period ? 64 : 0);
+  const totalsH = 70;
   const linesH = (s.lines.length + (s.broughtForward ? 1 : 0)) * ROW;
   const balH = 190;
-  const qrBox = Math.min(560, W - PAD * 2);
+  const qrBox = Math.min(720, W - PAD * 2);
   const qrScale = qr ? Math.min(qrBox / qr.width, qrBox / qr.height) : 0;
   const qrH = qr ? qr.height * qrScale + 150 + (s.qrLabel ? 60 : 0) : 0;
-  const H = headerH + nameH + linesH + balH + qrH + 80;
+  const H = headerH + nameH + linesH + totalsH + balH + qrH + 80;
 
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = H;
+  // Nepali glyph forms for digits (५, ८, ९ differ from Hindi) when the font supports locl
+  if (lang === 'ne') (cv as HTMLCanvasElement & { lang: string }).lang = 'ne';
   const ctx = cv.getContext('2d')!;
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = C.paper;
@@ -74,11 +78,14 @@ export async function renderStatement(s: Statement, lang: Lang, qrImage?: string
   ctx.fillStyle = C.ink;
   ctx.font = `700 52px ${FONT}`;
   ctx.fillText(fit(ctx, t('stmt.heading', { name: s.customer.name }), W - PAD * 2), PAD, y);
+  ctx.fillStyle = C.ink2;
+  ctx.font = `400 32px ${FONT}`;
+  let sub = y + 48;
   if (s.customer.phone) {
-    ctx.fillStyle = C.ink2;
-    ctx.font = `400 32px ${FONT}`;
-    ctx.fillText(s.customer.phone, PAD, y + 48);
+    ctx.fillText(digits(s.customer.phone, lang), PAD, sub);
+    sub += 48;
   }
+  if (period) ctx.fillText(fit(ctx, period, W - PAD * 2), PAD, sub);
   y = headerH + nameH;
 
   // ruled lines
@@ -111,7 +118,8 @@ export async function renderStatement(s: Statement, lang: Lang, qrImage?: string
     y += ROW;
     rule(y);
   };
-  if (s.broughtForward) drawRow('', t('stmt.broughtForward'), '', formatPaisa(s.broughtForward, lang), C.ink, false);
+  if (s.broughtForward)
+    drawRow('', broughtLabel(s, lang), '', formatPaisa(Math.abs(s.broughtForward), lang), s.broughtForward < 0 ? C.leaf : C.ink, false);
   for (const { entry: e, struck } of s.lines) {
     drawRow(
       formatNumericDate(e.at, lang),
@@ -122,6 +130,13 @@ export async function renderStatement(s: Statement, lang: Lang, qrImage?: string
       struck,
     );
   }
+
+  // totals, so the customer can add it up without a calculator
+  ctx.fillStyle = C.ink2;
+  ctx.font = `400 32px ${FONT}`;
+  const tl = totalsLine(s, lang);
+  ctx.fillText(fit(ctx, tl, W - PAD * 2), W - PAD - Math.min(ctx.measureText(tl).width, W - PAD * 2), y + 52);
+  y += totalsH;
 
   // balance
   y += 36;
@@ -141,7 +156,7 @@ export async function renderStatement(s: Statement, lang: Lang, qrImage?: string
   if (qr) {
     ctx.fillStyle = C.ink;
     ctx.font = `700 38px ${FONT}`;
-    const head = t('stmt.payWith');
+    const head = fit(ctx, t('stmt.payWith', { amt: formatPaisa(s.balance, lang) }), W - PAD * 2);
     ctx.fillText(head, (W - ctx.measureText(head).width) / 2, y + 40);
     const w = qr.width * qrScale;
     const h = qr.height * qrScale;
