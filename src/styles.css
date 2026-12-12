@@ -267,3 +267,14 @@ h1, h2 { margin: 0; font-weight: 700; }
 .crop-wrap img { display: block; width: auto; height: auto; max-width: 100%; max-height: 50dvh; }
 .crop-box { position: absolute; border: 3px solid var(--haldi); box-shadow: 0 0 0 9999px rgba(35,21,14,.45); cursor: move; touch-action: none; }
 .crop-wrap { overflow: hidden; }
+.day-toggle { margin: 4px 16px 0; }
+.day-toggle .segbtn { min-height: 48px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 6px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--rule); background: var(--card); font-weight: 700; font-size: .95rem; }
+.chip:active { background: #efe4d2; }
+.pad-credit .chip { border-color: #e7b9ad; }
+.pad-payment .chip { border-color: #b5d7bc; }
+.search input::placeholder, .pad-note input::placeholder, .field input::placeholder { color: #6b5848; }
+.line-after { font-size: .85rem; }
+.crow-sub { font-size: .9rem; }

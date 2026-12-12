@@ -333,3 +333,15 @@ export function translate(lang: 'ne' | 'en', key: Key, vars: Record<string, stri
   const s = dicts[lang][key] ?? dicts.ne[key] ?? key;
   return s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 }
+
+/** Tap-to-append note words on the keypad: what goes on a kirana khata, and how people pay. */
+export const NOTE_CHIPS: Record<'ne' | 'en', { credit: string[]; payment: string[] }> = {
+  ne: {
+    credit: ['चामल', 'दाल', 'तेल', 'चिनी', 'नुन', 'ग्यास', 'चाउचाउ', 'दूध', 'अण्डा', 'चुरोट'],
+    payment: ['नगद', 'eSewa', 'Khalti', 'Fonepay'],
+  },
+  en: {
+    credit: ['Rice', 'Dal', 'Oil', 'Sugar', 'Salt', 'Gas', 'Noodles', 'Milk', 'Eggs', 'Cigarettes'],
+    payment: ['Cash', 'eSewa', 'Khalti', 'Fonepay'],
+  },
+};
