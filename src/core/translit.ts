@@ -82,3 +82,20 @@ export function searchCustomers<T extends { name: string; phone: string }>(list:
   const digitsOnly = q.replace(/[०-९]/g, (d) => String('०१२३४५६७८९'.indexOf(d)));
   return list.filter((c) => matches(c.name, q) || (/^\d{3,}$/.test(digitsOnly) && c.phone.replace(/\D/g, '').includes(digitsOnly)));
 }
+
+/** First letter for an avatar, keeping a Devanagari consonant with its vowel sign ("सी" for "सीता"). */
+export function initialOf(name: string): string {
+  const cs = [...name.trim()];
+  if (!cs.length) return '?';
+  const cp = (ch: string) => ch.codePointAt(0)!;
+  const isDeva = (ch: string) => cp(ch) >= 0x0900 && cp(ch) <= 0x097f;
+  // combining marks: vowel signs, anusvara, chandrabindu, visarga, nukta (but not the virama)
+  const isMark = (ch: string) => {
+    const c = cp(ch);
+    return (c >= 0x0900 && c <= 0x0903) || (c >= 0x093a && c <= 0x094c) || (c >= 0x094e && c <= 0x094f) || (c >= 0x0951 && c <= 0x0957) || c === 0x0962 || c === 0x0963;
+  };
+  if (!isDeva(cs[0])) return cs[0].toUpperCase();
+  let out = cs[0];
+  for (let i = 1; i < cs.length && isMark(cs[i]); i++) out += cs[i];
+  return out;
+}

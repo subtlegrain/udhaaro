@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { back, t } from '../state';
 import { IconBack } from './icons';
 import type { Customer } from '../core/types';
+import { initialOf } from '../core/translit';
 
 export function TopBar(props: { title: ComponentChildren; right?: ComponentChildren; sub?: ComponentChildren }) {
   return (
@@ -21,12 +22,9 @@ export function TopBar(props: { title: ComponentChildren; right?: ComponentChild
 
 export function Avatar({ c, size = 48 }: { c: Customer; size?: number }) {
   if (c.photo) return <img class="avatar" src={c.photo} alt="" width={size} height={size} style={{ width: size + 'px', height: size + 'px' }} />;
-  const first = [...c.name.trim()][0] ?? '?';
-  // Keep a Devanagari letter whole with its vowel sign (e.g. "सी").
-  const m = c.name.trim().match(/^[ऀ-ॿ][ऺ-ॏ॑-ॗॢॣऀ-ः]*/);
   return (
     <span class="avatar avatar-letter" style={{ width: size + 'px', height: size + 'px', fontSize: Math.round(size * 0.42) + 'px' }} aria-hidden="true">
-      {m ? m[0].replace(/्$/, '') : first.toUpperCase()}
+      {initialOf(c.name)}
     </span>
   );
 }

@@ -48,7 +48,7 @@ h1, h2 { margin: 0; font-weight: 700; }
 }
 .cover-row { display: flex; align-items: center; gap: 8px; min-height: 56px; }
 .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-.brand-mark {
+.brand-mark { border-radius: 10px; background: none !important;
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
   background: var(--cover-ink); color: var(--cover); font-weight: 700; font-size: 1.2rem; flex: none;
 }

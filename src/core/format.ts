@@ -48,7 +48,7 @@ export function formatPaisa(paisa: number, lang: Lang, opts: { sign?: boolean; p
   let s = groupLakh(rupees);
   if (rem) s += '.' + String(rem).padStart(2, '0');
   if (lang === 'ne') s = toDevanagariDigits(s);
-  const prefix = opts.prefix === false ? '' : lang === 'ne' ? 'रु ' : 'Rs ';
+  const prefix = opts.prefix === false ? '' : currencyPrefix(lang);
   const sign = neg ? '−' : opts.sign ? '+' : '';
   return sign + prefix + s;
 }
@@ -60,4 +60,8 @@ export function parseToPaisa(input: string): number | null {
   const [r, p = ''] = s.split('.');
   const paisa = Number(r) * 100 + Number((p + '00').slice(0, 2));
   return Number.isSafeInteger(paisa) ? paisa : null;
+}
+
+export function currencyPrefix(lang: Lang): string {
+  return lang === 'ne' ? 'रु ' : 'Rs ';
 }
