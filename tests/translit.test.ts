@@ -31,3 +31,14 @@ describe('Roman → Devanagari search', () => {
     expect(searchCustomers(list, '  ')).toHaveLength(2);
   });
 });
+
+import { initialOf } from '../src/core/translit';
+describe('avatar initial', () => {
+  it('keeps vowel signs, drops a trailing virama, uppercases Latin', () => {
+    expect(initialOf('सीता')).toBe('सी');
+    expect(initialOf('राम')).toBe('रा');
+    expect(initialOf('क्षेत्री')).toBe('क');
+    expect(initialOf('ram')).toBe('R');
+    expect(initialOf('')).toBe('?');
+  });
+});

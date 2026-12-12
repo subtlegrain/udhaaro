@@ -28,7 +28,7 @@ export function Home() {
       <header class="cover">
         <div class="cover-row">
           <div class="brand">
-            <span class="brand-mark" aria-hidden="true">उ</span>
+            <img class="brand-mark" src="./icon.svg" alt="" width="40" height="40" />
             <span class="brand-name">{settings.shopName || t('app.name')}</span>
           </div>
           <button class="chipbtn" onClick={() => saveSettings({ lang: lang === 'ne' ? 'en' : 'ne' })} lang={lang === 'ne' ? 'en' : 'ne'}>

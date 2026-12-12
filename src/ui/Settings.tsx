@@ -1,7 +1,7 @@
 import { formatNumber } from '../core/format';
 import { saveSettings, state, t } from '../state';
 import { TopBar } from './common';
-import { SettingsExtras } from './settings-extras';
+import { translate } from '../core/i18n';
 
 const DAY_CHOICES = [7, 15, 30, 60];
 
@@ -29,7 +29,26 @@ export function Settings() {
             ))}
           </div>
         </fieldset>
-        <SettingsExtras />
+        <fieldset class="field">
+          <legend>{t('settings.lang')}</legend>
+          <div class="seg seg-2">
+            {(['ne', 'en'] as const).map((l) => (
+              <button key={l} type="button" lang={l} class={'segbtn' + (s.lang === l ? ' on' : '')} aria-pressed={s.lang === l} onClick={() => saveSettings({ lang: l })}>
+                {translate(l, 'lang.name')}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>{t('settings.bigText')}</legend>
+          <div class="seg seg-2">
+            {[false, true].map((on) => (
+              <button key={String(on)} type="button" class={'segbtn' + (s.bigText === on ? ' on' : '')} aria-pressed={s.bigText === on} onClick={() => saveSettings({ bigText: on })}>
+                {on ? t('settings.on') : t('settings.off')}
+              </button>
+            ))}
+          </div>
+        </fieldset>
       </div>
     </div>
   );
