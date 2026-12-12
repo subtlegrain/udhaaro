@@ -82,3 +82,14 @@ describe('lists', () => {
     expect(r.map((o) => [o.customer.id, o.days])).toEqual([['a', 40], ['d', 35]]);
   });
 });
+
+describe('overpayment', () => {
+  it('goes negative, is not counted as receivable, and is never overdue', () => {
+    const es = [makeEntry('a', 'credit', 30000, '', T0), makeEntry('a', 'payment', 50000, '', T0 + 1)];
+    expect(balanceOf(es)).toBe(-20000);
+    expect(totalReceivable(es)).toBe(0);
+    expect(notPaidIn([cust('a', 'A')], es, 1, T0 + 90 * DAY)).toEqual([]);
+    es.push(makeEntry('a', 'credit', 70000, '', T0 + 2));
+    expect(balanceOf(es)).toBe(50000);
+  });
+});
