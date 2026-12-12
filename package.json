@@ -1,0 +1,32 @@
+{
+  "name": "udhaaro",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "उधारो — the kirana shop's credit book, offline on the phone",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4181 --strictPort",
+    "test": "vitest run --pool=forks --maxWorkers=1",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-devanagari": "5.3.2",
+    "idb": "8.0.4",
+    "lz-string": "1.5.0",
+    "nepali-date-converter": "3.4.2",
+    "preact": "11.3.0",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "2.10.6",
+    "@types/qrcode": "1.5.6",
+    "puppeteer-core": "25.19.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "5.1.2"
+  }
+}
